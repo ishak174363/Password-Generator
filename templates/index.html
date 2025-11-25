@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Generator - Secure & Strong Passwords</title>
+    <meta name="description" content="Generate secure, random passwords with customizable options">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#667eea',
+                        secondary: '#764ba2',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .float-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .animate-fadeIn {
+            animation: fadeIn 0.3s ease-out;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-900 text-white min-h-screen">
+    <!-- Background -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none">
+        <div
+            class="absolute top-0 left-0 w-96 h-96 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse">
+        </div>
+        <div
+            class="absolute bottom-0 right-0 w-96 h-96 bg-indigo-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse delay-1000">
+        </div>
+    </div>
+
+    <!-- Container -->
+    <div class="relative z-10 max-w-2xl mx-auto px-4 py-12">
+        <!-- Header -->
+        <header class="text-center mb-12">
+            <div class="flex items-center justify-center gap-4 mb-4">
+                <div class="gradient-bg p-2 rounded-2xl float-animation">
+                    <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z">
+                        </path>
+                    </svg>
+                </div>
+                <h1
+                    class="text-5xl font-bold bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">
+                    Password Generator
+                </h1>
+            </div>
+            <p class="text-gray-400 text-lg">Create strong, secure passwords in seconds</p>
+        </header>
+
+        <!-- Main Card -->
+        <div class="glass rounded-2xl p-8 shadow-2xl mb-8 hover:bg-white/10 transition-all duration-300">
+            <!-- Password Display -->
+            <div class="flex gap-3 mb-6">
+                <div class="flex-1 bg-black/30 border-2 border-gray-700 rounded-xl p-5 font-mono text-lg min-h-[64px] flex items-center transition-all duration-300 hover:border-purple-500"
+                    id="passwordDisplay">
+                    <span class="text-gray-500">Click generate to create a password</span>
+                </div>
+                <button id="copyBtn" disabled
+                    class="px-6 py-5 glass rounded-xl hover:bg-white/20 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 font-semibold">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2" stroke-width="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke-width="2"></path>
+                    </svg>
+                    Copy
+                </button>
+            </div>
+
+            <!-- Strength Indicator -->
+            <div id="strengthIndicator" class="mb-6 p-4 bg-black/20 rounded-xl hidden">
+                <div class="h-2 bg-gray-700 rounded-full overflow-hidden mb-2">
+                    <div id="strengthBar" class="h-full transition-all duration-500 rounded-full"></div>
+                </div>
+                <p id="strengthText" class="text-sm font-semibold uppercase tracking-wide"></p>
+            </div>
+
+            <!-- Settings -->
+            <div class="space-y-6 mb-6">
+                <!-- Length Slider -->
+                <div>
+                    <div class="flex justify-between items-center mb-3">
+                        <label class="text-gray-300 font-medium">Password Length</label>
+                        <span id="lengthValue" class="gradient-bg px-3 py-1 rounded-lg font-bold text-sm">12</span>
+                    </div>
+                    <input type="range" id="lengthSlider" min="4" max="64" value="12"
+                        class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-purple-500">
+                </div>
+
+                <!-- Checkboxes -->
+                <div class="space-y-3">
+                    <label
+                        class="flex items-center gap-3 p-3 rounded-lg hover:bg-white/5 cursor-pointer transition-all">
+                        <input type="checkbox" id="useUpper" checked class="w-5 h-5 accent-purple-500 cursor-pointer">
+                        <span class="text-gray-300 font-medium">Uppercase Letters (A-Z)</span>
+                    </label>
+
+                    <label
+                        class="flex items-center gap-3 p-3 rounded-lg hover:bg-white/5 cursor-pointer transition-all">
+                        <input type="checkbox" id="useLower" checked class="w-5 h-5 accent-purple-500 cursor-pointer">
+                        <span class="text-gray-300 font-medium">Lowercase Letters (a-z)</span>
+                    </label>
+
+                    <label
+                        class="flex items-center gap-3 p-3 rounded-lg hover:bg-white/5 cursor-pointer transition-all">
+                        <input type="checkbox" id="useDigits" checked class="w-5 h-5 accent-purple-500 cursor-pointer">
+                        <span class="text-gray-300 font-medium">Numbers (0-9)</span>
+                    </label>
+
+                    <label
+                        class="flex items-center gap-3 p-3 rounded-lg hover:bg-white/5 cursor-pointer transition-all">
+                        <input type="checkbox" id="useSymbols" class="w-5 h-5 accent-purple-500 cursor-pointer">
+                        <span class="text-gray-300 font-medium">Symbols (!@#$%^&*)</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Generate Button -->
+            <button id="generateBtn"
+                class="w-full gradient-bg py-4 px-6 rounded-xl font-bold text-lg flex items-center justify-center gap-3 hover:shadow-2xl hover:scale-105 transition-all duration-300">
+                <svg id="generateIcon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15">
+                    </path>
+                </svg>
+                Generate Password
+            </button>
+        </div>
+
+        <!-- Tips Section -->
+        <div class="space-y-6">
+            <h2
+                class="text-3xl font-bold text-center bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">
+                💡 Password Security Tips
+            </h2>
+
+            <div class="grid md:grid-cols-2 gap-4">
+                <div class="glass rounded-xl p-6 hover:bg-white/10 transition-all duration-300 hover:scale-105 cursor-pointer tip-card" data-tip="unique">
+                    <div class="text-4xl mb-3">🔒</div>
+                    <h3 class="font-bold text-lg mb-2">Use Unique Passwords</h3>
+                    <p class="text-gray-400 text-sm">Never reuse passwords across different accounts</p>
+                </div>
+
+                <div class="glass rounded-xl p-6 hover:bg-white/10 transition-all duration-300 hover:scale-105 cursor-pointer tip-card" data-tip="length">
+                    <div class="text-4xl mb-3">📏</div>
+                    <h3 class="font-bold text-lg mb-2">Length Matters</h3>
+                    <p class="text-gray-400 text-sm">Longer passwords (16+ characters) are exponentially harder to crack
+                    </p>
+                </div>
+
+                <div class="glass rounded-xl p-6 hover:bg-white/10 transition-all duration-300 hover:scale-105 cursor-pointer tip-card" data-tip="updates">
+                    <div class="text-4xl mb-3">🔄</div>
+                    <h3 class="font-bold text-lg mb-2">Regular Updates</h3>
+                    <p class="text-gray-400 text-sm">Change passwords periodically, especially for sensitive accounts
+                    </p>
+                </div>
+
+                <div class="glass rounded-xl p-6 hover:bg-white/10 transition-all duration-300 hover:scale-105 cursor-pointer tip-card" data-tip="manager">
+                    <div class="text-4xl mb-3">💾</div>
+                    <h3 class="font-bold text-lg mb-2">Use a Password Manager</h3>
+                    <p class="text-gray-400 text-sm">Store passwords securely with a trusted password manager</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast"
+        class="fixed bottom-8 left-1/2 -translate-x-1/2 translate-y-32 gradient-bg px-6 py-4 rounded-xl shadow-2xl flex items-center gap-3 font-semibold transition-transform duration-300">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <polyline points="20 6 9 17 4 12" stroke-width="2"></polyline>
+        </svg>
+        Password copied to clipboard!
+    </div>
+
+    <!-- Modal for Tip Details -->
+    <div id="tipModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+        <div class="glass rounded-2xl max-w-md w-full p-8 relative animate-fadeIn">
+            <button id="closeModal" class="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+            <div id="tipIcon" class="text-5xl mb-4"></div>
+            <h3 id="tipTitle" class="font-bold text-2xl mb-4"></h3>
+            <p id="tipDescription" class="text-gray-400 mb-6"></p>
+            <div id="tipDetails" class="space-y-3 text-gray-300 text-sm"></div>
+        </div>
+    </div>
+
+    {% load static %}
+    <script src="{% static 'js/app.js' %}"></script>
+</body>
+
+</html>
